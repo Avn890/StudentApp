@@ -1,57 +1,30 @@
-package com.example.springboot_demo;
-
+package com.demo.studentapp.controller;
+import com.demo.studentapp.model.Student;
+import com.demo.studentapp.service.StudentService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
-
-import com.example.demo.Student;
-
-import java.util.*;
-
+import java.util.List;
 @RestController
+@RequestMapping("/students")
 public class StudentController {
-
-    // In-memory storage
-    private List<Student> students = new ArrayList<>();
-
-    public StudentController() {
-        // Sample data
-        students.add(new Student(1, "Rahul", "Java"));
-        students.add(new Student(2, "Ankit", "Python"));
-        students.add(new Student(3, "Priya", "Web Development"));
-    }
-
-    // GET /student/{id}
-    @GetMapping("/student/{id}")
-    public Student getStudentById(@PathVariable int id) {
-        for (Student s : students) {
-            if (s.getId() == id) {
-                return s;
-            }
-        }
-        return null;
-    }
-
-    // POST /student
-    @PostMapping("/student")
-    public Student addStudent(@RequestBody Student student) {
-        students.add(student);
-        return student;
-    }
-
-    // DELETE /student/{id}
-    @DeleteMapping("/student/{id}")
-    public String deleteStudent(@PathVariable int id) {
-
-        Iterator<Student> iterator = students.iterator();
-
-        while (iterator.hasNext()) {
-            Student s = iterator.next();
-
-            if (s.getId() == id) {
-                iterator.remove();
-                return "Student deleted successfully";
-            }
-        }
-
-        return "Student not found";
-    }
+@Autowired
+private StudentService service;
+@PostMapping
+public Student addStudent(@RequestBody Student s) {
+return service.saveStudent(s);
 }
+@GetMapping
+public List<Student> getAll() {
+return service.getAllStudents();
+}
+@GetMapping("/{id}")
+public Student getById(@PathVariable int id) {
+return service.getStudentById(id);
+}
+@DeleteMapping("/{id}")
+public String delete(@PathVariable int id) {
+service.deleteStudent(id);
+return "Deleted successfully";
+}
+}
+
